@@ -20,19 +20,20 @@
 <button class="zone" id="z-source" title="SOURCE EXT"></button>
 <button class="zone" id="z-skin" title="SKIN"></button>
 <button class="zone" id="z-vol" title="VOLUME"></button>
-</div>
-<div id="bar">
-<button id="mic">SOURCE EXT（マイクで拾う）</button>
-<button id="skin">SKIN: 青 → 緑</button>
-<label>音楽ファイル <input type="file" id="file" accept="audio/*"></label>
-<button id="flip">向き反転</button>
+<button class="zone preset" data-n="1"></button>
+<button class="zone preset" data-n="2"></button>
+<button class="zone preset" data-n="3"></button>
+<button class="zone preset" data-n="4"></button>
+<button class="zone preset" data-n="5"></button>
+<button class="zone preset" data-n="6"></button>
+<input type="file" id="file" accept="audio/*" style="display:none">
 </div>
 <script>
 const skins={
  blue:{img:'panel-blue.webp',spec:[15.5,17,69.5,27],time:[61,59.5,'#1a3a8c','3.2vw'],bar:'#1e9bff',peak:'#ffe600',bg:'#01060f',
-  power:[20.5,57,9,29],source:[20.5,57,9,29],skin:[76,57,22,29],vol:[3,57,16,32]},
+  power:[20.5,57,9,29],source:[20.5,57,9,29],skin:[76,57,22,29],vol:[3,57,16,32],preset:[76.5,57.5,21.5,28]},
  green:{img:'panel-green.webp',spec:[10,13,80,16.5],time:[53,42,'#39ff2e','3vw'],bar:'#2ee62e',peak:'#c8ff7a',bg:'#010a02',
-  power:[2,79,7,12],source:[2,79,7,12],skin:[73,40,24,46],vol:[3,42,21,36]}
+  power:[2,79,7,12],source:[2,79,7,12],skin:[73,40,24,46],vol:[3,42,21,36],preset:[73.5,41,23,45]}
 };
 let skinName='blue',analyser=null,audioCtx=null,levels=new Array(28).fill(0),peaks=new Array(28).fill(0),startAt=Date.now(),powerOn=true,vol=24;
 const stage=document.getElementById('stage'),panel=document.getElementById('panel'),cv=document.getElementById('spec'),ctx=cv.getContext('2d'),timeEl=document.getElementById('lcdtime');
@@ -41,16 +42,13 @@ function applySkin(){const s=skins[skinName];panel.src=s.img;place(cv,s.spec);
  timeEl.style.left=s.time[0]+'%';timeEl.style.top=s.time[1]+'%';timeEl.style.color=s.time[2];timeEl.style.fontSize=s.time[3];
  place(document.getElementById('z-power'),s.power);place(document.getElementById('z-source'),s.source);
  place(document.getElementById('z-skin'),s.skin);place(document.getElementById('z-vol'),s.vol);
- document.getElementById('skin').textContent=skinName==='blue'?'SKIN: 青 → 緑':'SKIN: 緑 → 青';resize()}
+ document.querySelectorAll('.preset').forEach((b,i)=>{const col=i%3,row=Math.floor(i/3);place(b,[s.preset[0]+col*s.preset[2]/3,s.preset[1]+row*s.preset[3]/2,s.preset[2]/3,s.preset[3]/2])});resize()}
 function toggleSkin(){skinName=skinName==='blue'?'green':'blue';applySkin()}
-document.getElementById('skin').onclick=toggleSkin;
 document.getElementById('z-skin').onclick=toggleSkin;
 document.getElementById('z-power').onclick=()=>{powerOn=!powerOn;cv.style.opacity=powerOn?1:.05;timeEl.style.opacity=powerOn?1:.05};
 document.getElementById('z-vol').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();vol=Math.max(0,Math.min(40,vol+(e.clientX>r.left+r.width/2?2:-2)))};
-document.getElementById('flip').onclick=()=>{const w=document.getElementById('wrap');w.style.transform=w.style.transform?'':'rotate(-90deg) translateX(-100vh)'};
 async function ensureCtx(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();if(!analyser){analyser=audioCtx.createAnalyser();analyser.fftSize=2048}}
 async function mic(){await ensureCtx();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});audioCtx.createMediaStreamSource(s).connect(analyser);startAt=Date.now()}
-document.getElementById('mic').onclick=mic;
 document.getElementById('z-source').onclick=mic;
 document.getElementById('file').onchange=async e=>{await ensureCtx();const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));const src=audioCtx.createMediaElementSource(a);src.connect(analyser);analyser.connect(audioCtx.destination);a.play();startAt=Date.now()};
 function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio}
@@ -62,11 +60,20 @@ const W=cv.width,H=cv.height;if(!W||!H)return;
 ctx.fillStyle=s.bg;ctx.fillRect(0,0,W,H);
 const sec=Math.floor((Date.now()-startAt)/1000);timeEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 let data=null;if(analyser&&powerOn){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
-const bw=W/28,sens=1.5*(0.4+vol/40);
+const bw=W/28,sens=[.7,1.1,1.5,2.2][levelI]*(0.4+vol/40);
 for(let i=0;i<28;i++){let v;if(data){const idx=Math.floor(Math.pow(i/28,2)*data.length*.7)+2;v=data[idx]/255}else v=powerOn?(.3+.5*Math.abs(Math.sin(t/520+i*.55))*Math.random()):0;
-v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.55;peaks[i]=Math.max(levels[i],peaks[i]-.004);
+v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.55;peaks[i]=peakOn?Math.max(levels[i],peaks[i]-.004):0;
 const x=i*bw+2,w=bw-5,segs=Math.floor(levels[i]*14),sh=H/14;
 for(let k=0;k<segs;k++){ctx.fillStyle=s.bar;ctx.shadowColor=s.bar;ctx.shadowBlur=8;ctx.fillRect(x,H-(k+1)*sh,w,sh-4)}
 ctx.shadowBlur=0;ctx.fillStyle=s.peak;ctx.fillRect(x,H-peaks[i]*H-3,w,3)}}
+
+let levelI=2,peakOn=true;
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;
+ if(n===1)toggleSkin();
+ else if(n===2)mic();
+ else if(n===3)document.getElementById('file').click();
+ else if(n===4)levelI=(levelI+1)%4;
+ else if(n===5){peakOn=!peakOn;if(!peakOn)peaks.fill(0)}
+ else if(n===6){const w=document.getElementById('wrap');w.style.transform=w.style.transform?'':'rotate(-90deg) translateX(-100vh)'}});
 applySkin();requestAnimationFrame(draw);setInterval(()=>draw(performance.now()),80);
 </script></body></html>
