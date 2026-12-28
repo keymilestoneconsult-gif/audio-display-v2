@@ -8,7 +8,7 @@
 #spec{position:absolute}
 #lcdtime{position:absolute;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 0 8px currentColor}
 .zone{position:absolute;background:transparent;border:0;cursor:pointer;padding:0}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:6px;background:rgba(0,0,0,.55)}
+#bar{position:absolute;left:0;right:0;bottom:1%;display:flex;gap:8px;justify-content:center;padding:4px;z-index:5}
 #bar button{background:#12202e;color:#dff4ff;border:1px solid #37e0c8;border-radius:8px;padding:7px 14px;font-weight:700}
 #bar label{color:#cfe8e2;font-size:12px;align-self:center}
 </style></head><body>
@@ -20,7 +20,7 @@
 <button class="zone" id="z-source" title="SOURCE EXT"></button>
 <button class="zone" id="z-skin" title="SKIN"></button>
 <button class="zone" id="z-vol" title="VOLUME"></button>
-</div></div>
+</div>
 <div id="bar">
 <button id="mic">SOURCE EXT（マイクで拾う）</button>
 <button id="skin">SKIN: 青 → 緑</button>
@@ -68,5 +68,5 @@ v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.55;peaks[i]=Math.max(levels[i],pe
 const x=i*bw+2,w=bw-5,segs=Math.floor(levels[i]*14),sh=H/14;
 for(let k=0;k<segs;k++){ctx.fillStyle=s.bar;ctx.shadowColor=s.bar;ctx.shadowBlur=8;ctx.fillRect(x,H-(k+1)*sh,w,sh-4)}
 ctx.shadowBlur=0;ctx.fillStyle=s.peak;ctx.fillRect(x,H-peaks[i]*H-3,w,3)}}
-applySkin();requestAnimationFrame(draw);
+applySkin();requestAnimationFrame(draw);setInterval(()=>draw(performance.now()),80);
 </script></body></html>
