@@ -63,7 +63,7 @@ ctx.fillStyle=s.bg;ctx.fillRect(0,0,W,H);
 const sec=Math.floor((Date.now()-startAt)/1000);timeEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 let data=null;if(analyser&&powerOn){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
 const bw=W/28,sens=1.5*(0.4+vol/40);
-for(let i=0;i<28;i++){let v;if(data){const idx=Math.floor(Math.pow(i/28,2)*data.length*.7)+2;v=data[idx]/255}else v=powerOn?.3+.5*Math.abs(Math.sin(t/520+i*.55))*Math.random();
+for(let i=0;i<28;i++){let v;if(data){const idx=Math.floor(Math.pow(i/28,2)*data.length*.7)+2;v=data[idx]/255}else v=powerOn?(.3+.5*Math.abs(Math.sin(t/520+i*.55))*Math.random()):0;
 v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.55;peaks[i]=Math.max(levels[i],peaks[i]-.004);
 const x=i*bw+2,w=bw-5,segs=Math.floor(levels[i]*14),sh=H/14;
 for(let k=0;k<segs;k++){ctx.fillStyle=s.bar;ctx.shadowColor=s.bar;ctx.shadowBlur=8;ctx.fillRect(x,H-(k+1)*sh,w,sh-4)}
