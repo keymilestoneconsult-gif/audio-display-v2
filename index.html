@@ -1,55 +1,93 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>90年代オーディオディスプレイ</title>
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>90年代オーディオディスプレイ v2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#02040a;color:#dff4ff;font-family:"Hiragino Kaku Gothic ProN",system-ui,sans-serif;overflow:hidden}
-#wrap{position:fixed;inset:0;padding:10px;background:radial-gradient(ellipse at 50% 30%,#0d1626,#02040a 70%)}
+#wrap{position:fixed;inset:0;padding:8px;background:radial-gradient(ellipse at 50% 30%,#0d1626,#02040a 70%)}
 @media (orientation:portrait){#wrap{width:100vh;height:100vw;transform:rotate(90deg) translateY(-100vw);transform-origin:top left}}
-#deck{height:100%;display:flex;flex-direction:column;border:3px solid #2a3a4d;border-radius:18px;background:linear-gradient(180deg,#1a2432,#0a1018 30%,#0a1018 75%,#161f2c);box-shadow:inset 0 2px 0 #4a6076,inset 0 -3px 8px #000,0 0 30px rgba(0,180,255,.25);padding:12px 16px}
-#top{display:flex;justify-content:space-between;align-items:center;color:#9fd8f0;letter-spacing:3px;font-weight:700;font-size:15px}
-#top .brand{color:#fff;text-shadow:0 0 8px #00c8ff}
+#deck{position:relative;height:100%;display:flex;flex-direction:column;border:3px solid #2a3a4d;border-radius:16px;background:linear-gradient(180deg,#232f3f,#0c1219 25%,#0c1219 78%,#1a2432);box-shadow:inset 0 2px 0 #5a748c,inset 0 -4px 10px #000,0 0 30px rgba(0,180,255,.25);padding:10px 14px}
+.screw{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c8d8e4,#54687c 60%,#222e3c);box-shadow:inset 0 0 3px #000}
+.screw:after{content:"";position:absolute;left:1px;right:1px;top:6px;height:2px;background:#1a242f;transform:rotate(40deg)}
+#top{display:flex;justify-content:space-between;align-items:center;color:#9fd8f0;letter-spacing:3px;font-weight:700;font-size:14px;padding:0 18px}
+.brand{color:#fff;text-shadow:0 0 8px #00c8ff}.brand small{color:#ffc83c;text-shadow:0 0 8px #ff9a00}
 #src{color:#ffc83c;text-shadow:0 0 8px #ff9a00}
-#lcd{margin:8px 0;border:2px solid #123;border-radius:10px;background:linear-gradient(180deg,#02141c,#010a10);box-shadow:inset 0 0 24px rgba(0,220,255,.35);padding:8px 14px;display:flex;justify-content:space-between;align-items:baseline}
-#track{font-size:22px;color:#5ff2ff;text-shadow:0 0 10px #00c8ff;white-space:nowrap;overflow:hidden}
-#time{font-size:26px;color:#5ff2ff;text-shadow:0 0 10px #00c8ff;font-variant-numeric:tabular-nums}
-#db{color:#ffc83c;text-shadow:0 0 8px #ff9a00;font-size:15px}
-canvas{flex:1;width:100%;min-height:0}
-#skinbar{display:none;justify-content:center;gap:40px;padding:6px;color:#cfe}
-.reel{width:54px;height:54px;border:3px solid #8fb8cc;border-radius:50%;position:relative;animation:spin 3s linear infinite}
-.reel:before,.reel:after{content:"";position:absolute;inset:18px;background:#8fb8cc;border-radius:4px}
-.reel:after{transform:rotate(90deg)}
+#slot{margin:7px 18px 0;height:16px;border-radius:8px;background:#000;box-shadow:inset 0 3px 6px #000,0 1px 0 #3a4c60;display:flex;align-items:center;justify-content:center;color:#5f8296;font-size:9px;letter-spacing:4px}
+#main{flex:1;display:flex;gap:12px;min-height:0;padding-top:8px}
+#left{width:118px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#knob{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a6076,#16202c 65%,#05080e);border:3px solid #3a4c60;box-shadow:0 5px 12px #000,inset 0 2px 3px #8fb8cc;position:relative;cursor:pointer}
+#knob:after{content:"";position:absolute;left:50%;top:6px;width:5px;height:22px;margin-left:-2.5px;border-radius:3px;background:#ffc83c;box-shadow:0 0 8px #ff9a00}
+#vol{color:#ffc83c;font-weight:700;letter-spacing:2px;text-shadow:0 0 8px #ff9a00}
+.dbtn{background:linear-gradient(180deg,#33465c,#131d29);color:#dff4ff;border:1px solid #4a6a86;border-radius:7px;padding:8px 6px;font-weight:700;letter-spacing:1px;box-shadow:0 3px 0 #000;font-size:12px;width:100%}
+.dbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.dbtn.on{background:linear-gradient(180deg,#00c8ff,#0077aa);color:#001018}
+#power{color:#ff8a96}
+#screen{flex:1;display:flex;flex-direction:column;min-width:0}
+#lcd{border:2px solid #123;border-radius:10px;background:linear-gradient(180deg,#02141c,#010a10);box-shadow:inset 0 0 24px rgba(0,220,255,.35);padding:7px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#track{font-size:20px;color:#5ff2ff;text-shadow:0 0 10px #00c8ff;white-space:nowrap;overflow:hidden}
+#time{font-size:24px;color:#5ff2ff;text-shadow:0 0 10px #00c8ff;font-variant-numeric:tabular-nums}
+#db{color:#ffc83c;text-shadow:0 0 8px #ff9a00;font-size:14px;white-space:nowrap}
+canvas{flex:1;width:100%;min-height:0;margin-top:6px;border-radius:8px}
+#skinbar{display:none;justify-content:center;gap:44px;padding:5px;color:#cfe}
+.reel{width:48px;height:48px;border:3px solid #8fb8cc;border-radius:50%;position:relative;animation:spin 3s linear infinite}
+.reel:before,.reel:after{content:"";position:absolute;inset:16px;background:#8fb8cc;border-radius:4px}.reel:after{transform:rotate(90deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
-#controls{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;justify-content:center;align-items:center}
-button{background:linear-gradient(180deg,#2c3e52,#141e2a);color:#dff4ff;border:1px solid #4a6a86;border-radius:8px;padding:9px 13px;font-weight:700;letter-spacing:1px;box-shadow:0 3px 0 #000}
-button.on{background:linear-gradient(180deg,#00c8ff,#0077aa);color:#001018}
-label{font-size:13px;color:#9fd8f0}
-#note{text-align:center;font-size:11px;color:#7d99ad;padding-top:6px}
+#presets{display:flex;gap:8px;padding-top:9px}
+.preset{flex:1;background:linear-gradient(180deg,#3a5068,#16222f);color:#fff;border:1px solid #5a7a96;border-radius:8px;padding:10px 0;font-weight:800;font-size:16px;box-shadow:0 4px 0 #000}
+.preset small{display:block;font-size:9px;color:#9fd8f0;letter-spacing:1px}
+.preset:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.preset.on{background:linear-gradient(180deg,#ffc83c,#cc7a00);color:#201200}
+#controls{display:flex;gap:7px;flex-wrap:wrap;padding-top:9px;justify-content:center;align-items:center}
+.cbtn{background:linear-gradient(180deg,#2c3e52,#141e2a);color:#dff4ff;border:1px solid #4a6a86;border-radius:7px;padding:8px 11px;font-weight:700;letter-spacing:1px;box-shadow:0 3px 0 #000;font-size:12px}
+.cbtn.on{background:linear-gradient(180deg,#00c8ff,#0077aa);color:#001018}
+label{font-size:12px;color:#9fd8f0}
+#note{text-align:center;font-size:10px;color:#7d99ad;padding-top:5px}
+body.off #lcd,body.off canvas{opacity:.06}
 </style></head><body><div id="wrap"><div id="deck">
-<div id="top"><span class="brand">SHIROTAN DSP-1994</span><span>SPECTRUM ANALYZER</span><span id="src">SOURCE: DEMO</span></div>
+<div class="screw" style="left:6px;top:6px"></div><div class="screw" style="right:6px;top:6px"></div><div class="screw" style="left:6px;bottom:6px"></div><div class="screw" style="right:6px;bottom:6px"></div>
+<div id="top"><span class="brand">SHIROTAN <small>DSP-1994</small></span><span>2DIN SPECTRUM ANALYZER</span><span id="src">SOURCE: DEMO</span></div>
+<div id="slot">▲ CASSETTE / MD SLOT ▲</div>
+<div id="main">
+<div id="left">
+<div id="knob" title="VOL"></div><div id="vol">VOL 24</div>
+<button class="dbtn" id="power">⏻ POWER</button>
+<button class="dbtn" id="source">SOURCE</button>
+<button class="dbtn" id="band">BAND FM1</button>
+<button class="dbtn" id="eject">⏏ EJECT</button>
+</div>
+<div id="screen">
 <div id="lcd"><span id="track">TRACK 01 &nbsp;-- NO SIGNAL --</span><span id="db">--.- dB</span><span id="time">00:00</span></div>
 <canvas id="c"></canvas>
 <div id="skinbar"><div class="reel"></div><div id="skinlabel" style="align-self:center;letter-spacing:4px">CASSETTE DECK</div><div class="reel"></div></div>
+<div id="presets">
+<button class="preset on" data-m="0">1<small>BAR</small></button><button class="preset" data-m="1">2<small>DOT</small></button><button class="preset" data-m="2">3<small>MIRROR</small></button><button class="preset" data-m="3">4<small>WATER</small></button><button class="preset" data-m="4">5<small>3D</small></button><button class="preset" data-m="5">6<small>LINE</small></button>
+</div>
 <div id="controls">
-<button id="mic">EXT INPUT（マイク）</button><button id="demo">DEMO</button>
+<button class="cbtn" id="mic">EXT INPUT（マイク）</button><button class="cbtn" id="demo">DEMO</button>
 <label>音楽ファイル <input type="file" id="file" accept="audio/*"></label>
-<button id="eqdisp">EQDISP: BAR</button><button id="level">LEVEL: HIGH</button>
-<button id="skin">SKIN: NEON</button><button id="color">COLOR</button>
-<button id="flip">向き反転</button>
+<button class="cbtn" id="level">LEVEL: HIGH</button>
+<button class="cbtn" id="skin">SKIN: NEON</button><button class="cbtn" id="color">ILLUMI</button>
+<button class="cbtn" id="flip">向き反転</button>
 </div>
 <div id="note">SpotifyはCarPlayで再生し、iPhoneをホルダーに置いてEXT INPUTで車のスピーカーの音を拾います。マイクの音は表示だけに使い、録音・送信しません。設定は停車中に。</div>
-</div></div>
+</div></div></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),dbEl=document.getElementById('db'),timeEl=document.getElementById('time'),trackEl=document.getElementById('track'),srcEl=document.getElementById('src');
-const modes=['BAR','DOT','MIRROR','WATERFALL','3D','LINE','BLOCK','SYM'];let modeI=0;
-const levelsArr=[.6,1,1.6,2.4];const levelNames=['LOW','NORMAL','HIGH','MAX'];let levelI=2;
+const modes=['BAR','DOT','MIRROR','WATERFALL','3D','LINE'];let modeI=0;
+const levelsArr=[.6,1,1.6,2.4],levelNames=['LOW','NORMAL','HIGH','MAX'];let levelI=2;
 const skins=['NEON','CASSETTE','MD'];let skinI=0;
 const colors=['#00e5ff','#39ff6a','#ffc83c','#ff5fd2','#ff465a','#b18cff'];let colorI=0;
-let analyser=null,audioCtx=null,levels=new Array(32).fill(0),peaks=new Array(32).fill(0),history=[],startAt=Date.now();
-const eqBtn=document.getElementById('eqdisp');eqBtn.onclick=()=>{modeI=(modeI+1)%modes.length;eqBtn.textContent='EQDISP: '+modes[modeI]};
+let analyser=null,audioCtx=null,levels=new Array(32).fill(0),peaks=new Array(32).fill(0),history=[],startAt=Date.now(),vol=24,powerOn=true;
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{modeI=+b.dataset.m;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('on',x===b))});
 const lvBtn=document.getElementById('level');lvBtn.onclick=()=>{levelI=(levelI+1)%4;lvBtn.textContent='LEVEL: '+levelNames[levelI]};
-const skinBtn=document.getElementById('skin');skinBtn.onclick=()=>{skinI=(skinI+1)%3;skinBtn.textContent='SKIN: '+skins[skinI];
-document.getElementById('skinbar').style.display=skinI?'flex':'none';
-document.getElementById('skinlabel').textContent=skinI===1?'CASSETTE DECK':'MD DECK'};
+const skinBtn=document.getElementById('skin');function setSkin(){skinBtn.textContent='SKIN: '+skins[skinI];document.getElementById('skinbar').style.display=skinI?'flex':'none';document.getElementById('skinlabel').textContent=skinI===1?'CASSETTE DECK':'MD DECK';document.getElementById('slot').textContent=skinI===2?'▲ MD SLOT ▲':'▲ CASSETTE SLOT ▲'}
+skinBtn.onclick=()=>{skinI=(skinI+1)%3;setSkin()};
+document.getElementById('eject').onclick=()=>{skinI=skinI?0:1;setSkin()};
 document.getElementById('color').onclick=()=>colorI=(colorI+1)%colors.length;
 document.getElementById('flip').onclick=()=>{const w=document.getElementById('wrap');w.style.transform=w.style.transform?'':'rotate(-90deg) translateX(-100vh)'};
+const knob=document.getElementById('knob'),volEl=document.getElementById('vol');
+knob.onclick=e=>{const r=knob.getBoundingClientRect();vol=Math.max(0,Math.min(40,vol+(e.clientX>r.left+r.width/2?2:-2)));volEl.textContent='VOL '+vol;knob.style.transform=`rotate(${-135+vol/40*270}deg)`};
+document.getElementById('power').onclick=()=>{powerOn=!powerOn;document.body.classList.toggle('off',!powerOn)};
+const bands=['FM1','FM2','AM','TV'];let bandI=0;const bandBtn=document.getElementById('band');
+bandBtn.onclick=()=>{bandI=(bandI+1)%bands.length;bandBtn.textContent='BAND '+bands[bandI];trackEl.textContent=bands[bandI]+'  '+(bandI<2?(76+Math.random()*14).toFixed(1)+' MHz':bandI===2?Math.floor(530+Math.random()*1100)+' kHz':'CH '+(1+Math.floor(Math.random()*12)))};
+document.getElementById('source').onclick=()=>document.getElementById('mic').click();
 async function ensureCtx(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();if(!analyser){analyser=audioCtx.createAnalyser();analyser.fftSize=2048}}
 document.getElementById('mic').onclick=async()=>{await ensureCtx();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});audioCtx.createMediaStreamSource(s).connect(analyser);srcEl.textContent='SOURCE: EXT INPUT';trackEl.textContent='EXT INPUT  SPOTIFY / CARPLAY';startAt=Date.now()};
 document.getElementById('file').onchange=async e=>{await ensureCtx();const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));const src=audioCtx.createMediaElementSource(a);src.connect(analyser);analyser.connect(audioCtx.destination);a.play();srcEl.textContent='SOURCE: FILE';trackEl.textContent='TRACK 01  '+f.name.replace(/\.[^.]+$/,'');startAt=Date.now()};
@@ -58,9 +96,9 @@ function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHe
 addEventListener('resize',resize);resize();
 function draw(t){requestAnimationFrame(draw);const W=cv.width,H=cv.height;ctx.fillStyle='#010a10';ctx.fillRect(0,0,W,H);
 const sec=Math.floor((Date.now()-startAt)/1000);timeEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
-let data=null;if(analyser){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
-let sum=0;const sens=levelsArr[levelI];
-for(let i=0;i<32;i++){let v;if(data){const idx=Math.floor(Math.pow(i/32,2)*data.length*.7)+2;v=data[idx]/255}else v=.25+.55*Math.abs(Math.sin(t/500+i*.6))*Math.random();
+let data=null;if(analyser&&powerOn){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
+let sum=0;const sens=levelsArr[levelI]*(0.4+vol/40);
+for(let i=0;i<32;i++){let v;if(data){const idx=Math.floor(Math.pow(i/32,2)*data.length*.7)+2;v=data[idx]/255}else v=powerOn?.25+.55*Math.abs(Math.sin(t/500+i*.6))*Math.random():0;
 v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.5;peaks[i]=Math.max(levels[i],peaks[i]-.005);sum+=levels[i]}
 dbEl.textContent=(-40+40*(sum/32)).toFixed(1)+' dB';
 const bw=W/32,base=colors[colorI],mode=modes[modeI];
@@ -70,9 +108,8 @@ const col=s=>s<.6?base:s<.85?'#ffc83c':'#ff465a';
 if(mode==='DOT'){for(let s=0;s<v*18;s++){ctx.fillStyle=col(s/18);ctx.beginPath();ctx.arc(x+w/2,H-26-s*(H-50)/18,w/3,0,7);ctx.fill()}}
 else if(mode==='MIRROR'){ctx.fillStyle=base;ctx.fillRect(x,H/2-h/2,w,h)}
 else if(mode==='LINE'){ctx.strokeStyle=base;ctx.lineWidth=3;ctx.shadowColor=base;ctx.shadowBlur=12;ctx.beginPath();levels.forEach((vv,j)=>j?ctx.lineTo(j*bw+bw/2,H-26-vv*(H-50)):ctx.moveTo(bw/2,H-26-vv*(H-50)));ctx.stroke();ctx.shadowBlur=0}
-else if(mode==='SYM'){const j=i<16?i:31-i;const vv=levels[j];ctx.fillStyle=base;ctx.fillRect(x,H-26-vv*(H-50),w,vv*(H-50))}
 else if(mode==='3D'){ctx.fillStyle='#005577';ctx.fillRect(x+8,H-34-h,w,h);ctx.fillStyle=base;ctx.fillRect(x,H-26-h,w,h)}
-else{const segs=Math.floor(v*18);for(let s=0;s<segs;s++){ctx.fillStyle=col(s/18);const sh=(H-50)/18;ctx.fillRect(x,H-26-(s+1)*sh,w,mode==='BLOCK'?sh-2:sh-5)}ctx.fillStyle='#fff';ctx.fillRect(x,H-26-peaks[i]*(H-50)-3,w,3)}});
+else{const segs=Math.floor(v*18);for(let s=0;s<segs;s++){ctx.fillStyle=col(s/18);const sh=(H-50)/18;ctx.fillRect(x,H-26-(s+1)*sh,w,sh-5)}ctx.fillStyle='#fff';ctx.fillRect(x,H-26-peaks[i]*(H-50)-3,w,3)}});
 ctx.fillStyle='#5f8296';ctx.font=`${13*devicePixelRatio}px sans-serif`;ctx.fillText('31Hz          125          500          2K          8K          16KHz',16,H-6)}
 requestAnimationFrame(draw);
 </script></body></html>
