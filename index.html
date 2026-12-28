@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>90年代オーディオディスプレイ</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#02040a;color:#dff4ff;font-family:"Hiragino Kaku Gothic ProN",system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;padding:10px;background:radial-gradient(ellipse at 50% 30%,#0d1626,#02040a 70%)}
+@media (orientation:portrait){#wrap{width:100vh;height:100vw;transform:rotate(90deg) translateY(-100vw);transform-origin:top left}}
+#deck{height:100%;display:flex;flex-direction:column;border:3px solid #2a3a4d;border-radius:18px;background:linear-gradient(180deg,#1a2432,#0a1018 30%,#0a1018 75%,#161f2c);box-shadow:inset 0 2px 0 #4a6076,inset 0 -3px 8px #000,0 0 30px rgba(0,180,255,.25);padding:12px 16px}
+#top{display:flex;justify-content:space-between;align-items:center;color:#9fd8f0;letter-spacing:3px;font-weight:700;font-size:15px}
+#top .brand{color:#fff;text-shadow:0 0 8px #00c8ff}
+#src{color:#ffc83c;text-shadow:0 0 8px #ff9a00}
+#lcd{margin:8px 0;border:2px solid #123;border-radius:10px;background:linear-gradient(180deg,#02141c,#010a10);box-shadow:inset 0 0 24px rgba(0,220,255,.35);padding:8px 14px;display:flex;justify-content:space-between;align-items:baseline}
+#track{font-size:22px;color:#5ff2ff;text-shadow:0 0 10px #00c8ff;white-space:nowrap;overflow:hidden}
+#time{font-size:26px;color:#5ff2ff;text-shadow:0 0 10px #00c8ff;font-variant-numeric:tabular-nums}
+#db{color:#ffc83c;text-shadow:0 0 8px #ff9a00;font-size:15px}
+canvas{flex:1;width:100%;min-height:0}
+#skinbar{display:none;justify-content:center;gap:40px;padding:6px;color:#cfe}
+.reel{width:54px;height:54px;border:3px solid #8fb8cc;border-radius:50%;position:relative;animation:spin 3s linear infinite}
+.reel:before,.reel:after{content:"";position:absolute;inset:18px;background:#8fb8cc;border-radius:4px}
+.reel:after{transform:rotate(90deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#controls{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;justify-content:center;align-items:center}
+button{background:linear-gradient(180deg,#2c3e52,#141e2a);color:#dff4ff;border:1px solid #4a6a86;border-radius:8px;padding:9px 13px;font-weight:700;letter-spacing:1px;box-shadow:0 3px 0 #000}
+button.on{background:linear-gradient(180deg,#00c8ff,#0077aa);color:#001018}
+label{font-size:13px;color:#9fd8f0}
+#note{text-align:center;font-size:11px;color:#7d99ad;padding-top:6px}
+</style></head><body><div id="wrap"><div id="deck">
+<div id="top"><span class="brand">SHIROTAN DSP-1994</span><span>SPECTRUM ANALYZER</span><span id="src">SOURCE: DEMO</span></div>
+<div id="lcd"><span id="track">TRACK 01 &nbsp;-- NO SIGNAL --</span><span id="db">--.- dB</span><span id="time">00:00</span></div>
+<canvas id="c"></canvas>
+<div id="skinbar"><div class="reel"></div><div id="skinlabel" style="align-self:center;letter-spacing:4px">CASSETTE DECK</div><div class="reel"></div></div>
+<div id="controls">
+<button id="mic">EXT INPUT（マイク）</button><button id="demo">DEMO</button>
+<label>音楽ファイル <input type="file" id="file" accept="audio/*"></label>
+<button id="eqdisp">EQDISP: BAR</button><button id="level">LEVEL: HIGH</button>
+<button id="skin">SKIN: NEON</button><button id="color">COLOR</button>
+<button id="flip">向き反転</button>
+</div>
+<div id="note">SpotifyはCarPlayで再生し、iPhoneをホルダーに置いてEXT INPUTで車のスピーカーの音を拾います。マイクの音は表示だけに使い、録音・送信しません。設定は停車中に。</div>
+</div></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),dbEl=document.getElementById('db'),timeEl=document.getElementById('time'),trackEl=document.getElementById('track'),srcEl=document.getElementById('src');
+const modes=['BAR','DOT','MIRROR','WATERFALL','3D','LINE','BLOCK','SYM'];let modeI=0;
+const levelsArr=[.6,1,1.6,2.4];const levelNames=['LOW','NORMAL','HIGH','MAX'];let levelI=2;
+const skins=['NEON','CASSETTE','MD'];let skinI=0;
+const colors=['#00e5ff','#39ff6a','#ffc83c','#ff5fd2','#ff465a','#b18cff'];let colorI=0;
+let analyser=null,audioCtx=null,levels=new Array(32).fill(0),peaks=new Array(32).fill(0),history=[],startAt=Date.now();
+const eqBtn=document.getElementById('eqdisp');eqBtn.onclick=()=>{modeI=(modeI+1)%modes.length;eqBtn.textContent='EQDISP: '+modes[modeI]};
+const lvBtn=document.getElementById('level');lvBtn.onclick=()=>{levelI=(levelI+1)%4;lvBtn.textContent='LEVEL: '+levelNames[levelI]};
+const skinBtn=document.getElementById('skin');skinBtn.onclick=()=>{skinI=(skinI+1)%3;skinBtn.textContent='SKIN: '+skins[skinI];
+document.getElementById('skinbar').style.display=skinI?'flex':'none';
+document.getElementById('skinlabel').textContent=skinI===1?'CASSETTE DECK':'MD DECK'};
+document.getElementById('color').onclick=()=>colorI=(colorI+1)%colors.length;
+document.getElementById('flip').onclick=()=>{const w=document.getElementById('wrap');w.style.transform=w.style.transform?'':'rotate(-90deg) translateX(-100vh)'};
+async function ensureCtx(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();if(!analyser){analyser=audioCtx.createAnalyser();analyser.fftSize=2048}}
+document.getElementById('mic').onclick=async()=>{await ensureCtx();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});audioCtx.createMediaStreamSource(s).connect(analyser);srcEl.textContent='SOURCE: EXT INPUT';trackEl.textContent='EXT INPUT  SPOTIFY / CARPLAY';startAt=Date.now()};
+document.getElementById('file').onchange=async e=>{await ensureCtx();const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));const src=audioCtx.createMediaElementSource(a);src.connect(analyser);analyser.connect(audioCtx.destination);a.play();srcEl.textContent='SOURCE: FILE';trackEl.textContent='TRACK 01  '+f.name.replace(/\.[^.]+$/,'');startAt=Date.now()};
+document.getElementById('demo').onclick=async()=>{await ensureCtx();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sawtooth';g.gain.value=.06;o.connect(g);g.connect(analyser);g.connect(audioCtx.destination);o.start();setInterval(()=>o.frequency.value=80+Math.random()*600,300);srcEl.textContent='SOURCE: DEMO';trackEl.textContent='TRACK 01  DEMO SIGNAL';startAt=Date.now()};
+function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio}
+addEventListener('resize',resize);resize();
+function draw(t){requestAnimationFrame(draw);const W=cv.width,H=cv.height;ctx.fillStyle='#010a10';ctx.fillRect(0,0,W,H);
+const sec=Math.floor((Date.now()-startAt)/1000);timeEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+let data=null;if(analyser){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
+let sum=0;const sens=levelsArr[levelI];
+for(let i=0;i<32;i++){let v;if(data){const idx=Math.floor(Math.pow(i/32,2)*data.length*.7)+2;v=data[idx]/255}else v=.25+.55*Math.abs(Math.sin(t/500+i*.6))*Math.random();
+v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.5;peaks[i]=Math.max(levels[i],peaks[i]-.005);sum+=levels[i]}
+dbEl.textContent=(-40+40*(sum/32)).toFixed(1)+' dB';
+const bw=W/32,base=colors[colorI],mode=modes[modeI];
+if(mode==='WATERFALL'){history.unshift([...levels]);history=history.slice(0,40);history.forEach((row,r)=>row.forEach((v,i)=>{ctx.fillStyle=`hsl(${190-v*160},100%,${20+v*40}%)`;ctx.fillRect(i*bw,r*H/40,bw-2,H/40-2)}));return}
+levels.forEach((v,i)=>{const x=i*bw+3,w=bw-6,h=v*(H-50);
+const col=s=>s<.6?base:s<.85?'#ffc83c':'#ff465a';
+if(mode==='DOT'){for(let s=0;s<v*18;s++){ctx.fillStyle=col(s/18);ctx.beginPath();ctx.arc(x+w/2,H-26-s*(H-50)/18,w/3,0,7);ctx.fill()}}
+else if(mode==='MIRROR'){ctx.fillStyle=base;ctx.fillRect(x,H/2-h/2,w,h)}
+else if(mode==='LINE'){ctx.strokeStyle=base;ctx.lineWidth=3;ctx.shadowColor=base;ctx.shadowBlur=12;ctx.beginPath();levels.forEach((vv,j)=>j?ctx.lineTo(j*bw+bw/2,H-26-vv*(H-50)):ctx.moveTo(bw/2,H-26-vv*(H-50)));ctx.stroke();ctx.shadowBlur=0}
+else if(mode==='SYM'){const j=i<16?i:31-i;const vv=levels[j];ctx.fillStyle=base;ctx.fillRect(x,H-26-vv*(H-50),w,vv*(H-50))}
+else if(mode==='3D'){ctx.fillStyle='#005577';ctx.fillRect(x+8,H-34-h,w,h);ctx.fillStyle=base;ctx.fillRect(x,H-26-h,w,h)}
+else{const segs=Math.floor(v*18);for(let s=0;s<segs;s++){ctx.fillStyle=col(s/18);const sh=(H-50)/18;ctx.fillRect(x,H-26-(s+1)*sh,w,mode==='BLOCK'?sh-2:sh-5)}ctx.fillStyle='#fff';ctx.fillRect(x,H-26-peaks[i]*(H-50)-3,w,3)}});
+ctx.fillStyle='#5f8296';ctx.font=`${13*devicePixelRatio}px sans-serif`;ctx.fillText('31Hz          125          500          2K          8K          16KHz',16,H-6)}
+requestAnimationFrame(draw);
+</script></body></html>
