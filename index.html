@@ -1,144 +1,69 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SHIROTAN DSP-1994</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#cfe8e2;font-family:"Hiragino Kaku Gothic ProN",system-ui,sans-serif;overflow:hidden}
-#wrap{position:fixed;inset:0;padding:6px;background:#05070a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
 @media (orientation:portrait){#wrap{width:100vh;height:100vw;transform:rotate(90deg) translateY(-100vw);transform-origin:top left}}
-#deck{height:100%;display:flex;flex-direction:column;gap:6px;border:2px solid #2c3a42;border-radius:14px;background:linear-gradient(180deg,#141c22,#070b0f 40%,#0d141a);box-shadow:inset 0 1px 0 #4a5f6c,inset 0 -3px 8px #000;padding:8px 10px}
-.panel{border:1.5px solid #31434f;border-radius:10px;background:linear-gradient(180deg,#10181f,#060a0e);box-shadow:inset 0 1px 0 #3d5566,inset 0 0 18px #000;padding:7px 10px}
-#topbar{display:flex;justify-content:space-between;color:#37e0c8;letter-spacing:2px;font-weight:700;font-size:13px;text-shadow:0 0 7px rgba(0,255,210,.7)}
-#topbar .amber{color:#ffc83c;text-shadow:0 0 7px rgba(255,170,0,.8)}
-#upper{flex:1.25;display:flex;flex-direction:column;min-height:0}
-#specrow{flex:1;display:flex;gap:8px;min-height:0;padding-top:5px}
-.side{width:64px;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
-.side .lab{font-size:8px;letter-spacing:1px;color:#7fa8a0;text-align:center}
-.rbtn{width:34px;height:34px;border-radius:50%;border:2px solid #3d5566;background:radial-gradient(circle at 35% 30%,#3a4c58,#0a1016 70%);box-shadow:0 3px 6px #000,inset 0 1px 2px #8fb8cc;position:relative;cursor:pointer}
-.rbtn:after{content:"";position:absolute;inset:11px;border-radius:50%;background:#37e0c8;box-shadow:0 0 9px #00ffd2}
-.rbtn.amber:after{background:#ffc83c;box-shadow:0 0 9px #ffaa00}
-#specwrap{flex:1;position:relative;border:1.5px solid #22333d;border-radius:8px;background:#02080a;box-shadow:inset 0 0 26px rgba(0,255,180,.16);overflow:hidden}
-canvas{width:100%;height:100%;display:block}
-#divider{display:flex;align-items:center;gap:10px;color:#37e0c8;font-size:10px;letter-spacing:3px;padding:1px 4px}
-#divider:before,#divider:after{content:"";flex:1;border-top:2px dotted #2c4a52}
-#lower{flex:1;display:flex;gap:12px;min-height:0}
-#leftcol{width:190px;display:flex;gap:8px}
-#btncol{width:74px;display:flex;flex-direction:column;gap:7px}
-.pbtn{flex:1;background:linear-gradient(180deg,#26333f,#0b1218);border:1.5px solid #3d5566;border-radius:8px;color:#cfe8e2;font-weight:700;font-size:11px;letter-spacing:1px;box-shadow:0 3px 0 #000;cursor:pointer}
-.pbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-.pbtn .dot{display:block;width:8px;height:8px;margin:3px auto 0;border-radius:50%;background:#37e0c8;box-shadow:0 0 8px #00ffd2}
-#volcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-#volcol .lab{font-size:9px;letter-spacing:3px;color:#7fa8a0}
-#loud{border:1.5px solid #1e6f63;border-radius:6px;color:#37e0c8;padding:2px 12px;font-size:10px;letter-spacing:2px;text-shadow:0 0 7px #00ffd2;box-shadow:inset 0 0 10px rgba(0,255,210,.25)}
-#knob{width:96px;height:96px;border-radius:50%;background:repeating-conic-gradient(#3a4c58 0 6deg,#10181f 6deg 12deg);border:3px solid #2c3a42;box-shadow:0 6px 14px #000,inset 0 0 0 14px #0a1016,inset 0 0 0 17px #37e0c8;position:relative;cursor:pointer}
-#knob:after{content:"";position:absolute;left:50%;top:8px;width:5px;height:20px;margin-left:-2.5px;border-radius:3px;background:#ffc83c;box-shadow:0 0 8px #ffaa00}
-#vol{color:#37e0c8;font-weight:700;letter-spacing:2px;text-shadow:0 0 8px #00ffd2;font-size:13px}
-#lcdcol{flex:1.5;display:flex;flex-direction:column;gap:7px;min-width:0}
-#lcd{flex:1;border:2px solid #1c2c34;border-radius:10px;background:linear-gradient(180deg,#03161a,#01090c);box-shadow:inset 0 0 30px rgba(0,255,220,.28);padding:10px 16px;display:flex;flex-direction:column;justify-content:space-between}
-#lcdtop{display:flex;justify-content:space-between;align-items:baseline;color:#37e0c8}
-#track{font-size:13px;letter-spacing:2px}
-#time{font-size:38px;font-weight:700;color:#4ff5e2;text-shadow:0 0 14px #00ffd2;font-variant-numeric:tabular-nums;line-height:1}
-.badges{display:flex;gap:6px}
-.badge{border:1.5px solid #37e0c8;border-radius:10px;padding:1px 9px;font-size:9px;letter-spacing:1px;color:#37e0c8}
-.badge.amber{border-color:#ffc83c;color:#ffc83c}
-#title{font-size:26px;font-weight:800;color:#4ff5e2;text-shadow:0 0 13px #00ffd2;white-space:nowrap;overflow:hidden}
-#lcdsub{display:flex;justify-content:space-between;color:#37e0c8;font-size:11px;letter-spacing:2px}
-#seekrow{display:flex;gap:8px}
-.seek{flex:1;background:linear-gradient(180deg,#26333f,#0b1218);border:1.5px solid #3d5566;border-radius:8px;color:#cfe8e2;font-weight:700;padding:8px 0;box-shadow:0 3px 0 #000;cursor:pointer;letter-spacing:2px}
-#presetcol{width:300px;display:flex;flex-direction:column;gap:7px}
-#presetlab{display:flex;justify-content:space-between;color:#7fa8a0;font-size:10px;letter-spacing:3px}
-#presetlab b{color:#cfe8e2}
-#presets{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.preset{background:linear-gradient(180deg,#7fe8f5,#2fb9d8 55%,#1593b5);border:1.5px solid #a8f2ff;border-radius:10px;color:#04303e;font-weight:800;font-size:22px;box-shadow:0 4px 0 #06303e,inset 0 1px 0 #e8fdff;cursor:pointer;line-height:1.05}
-.preset small{display:block;font-size:10px;letter-spacing:2px}
-.preset:active{transform:translateY(3px);box-shadow:0 1px 0 #06303e}
-.preset.on{background:linear-gradient(180deg,#ffe29a,#ffc83c 55%,#e09a00);border-color:#fff0c0}
-#foot{display:flex;justify-content:space-between;color:#5f7f78;font-size:10px;letter-spacing:2px}
-#note{text-align:center;font-size:10px;color:#5f7f78}
-label{font-size:11px;color:#7fa8a0}
-body.off #lcd,body.off #specwrap{opacity:.08}
-</style></head><body><div id="wrap"><div id="deck">
-<div class="panel" id="upper">
-<div id="topbar"><span>SHIROTAN DSP-1994&nbsp;&nbsp;SPECTRUM ANALYZER</span><span class="amber" id="clock">TIME --:--</span><span>DIGITAL DSP SYSTEM</span></div>
-<div id="specrow">
-<div class="side"><div><div class="lab">EQ</div><button class="rbtn amber" id="eqbtn"></button></div><div><div class="lab">DSP</div><button class="rbtn" id="dspbtn"></button></div><div><div class="lab">LOUD</div><button class="rbtn" id="loudbtn"></button></div></div>
-<div id="specwrap"><canvas id="c"></canvas></div>
-<div class="side"><div><div class="lab">EQDISP</div><button class="rbtn" id="eqdisp"></button></div><div><div class="lab">LEVEL</div><button class="rbtn" id="level"></button></div><div><div class="lab">PEAK HOLD</div><button class="rbtn" id="peakbtn"></button></div></div>
+#stage{position:relative;width:min(100%,177.78vh);aspect-ratio:16/9}
+#panel{position:absolute;inset:0;width:100%;height:100%}
+#spec{position:absolute}
+#lcdtime{position:absolute;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 0 8px currentColor}
+.zone{position:absolute;background:transparent;border:0;cursor:pointer;padding:0}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:6px;background:rgba(0,0,0,.55)}
+#bar button{background:#12202e;color:#dff4ff;border:1px solid #37e0c8;border-radius:8px;padding:7px 14px;font-weight:700}
+#bar label{color:#cfe8e2;font-size:12px;align-self:center}
+</style></head><body>
+<div id="wrap"><div id="stage">
+<img id="panel" src="panel-blue.webp" alt="">
+<canvas id="spec"></canvas>
+<div id="lcdtime">00:00</div>
+<button class="zone" id="z-power" title="POWER"></button>
+<button class="zone" id="z-source" title="SOURCE EXT"></button>
+<button class="zone" id="z-skin" title="SKIN"></button>
+<button class="zone" id="z-vol" title="VOLUME"></button>
 </div></div>
-<div id="divider">2DIN ・ DIGITAL AUDIO SYSTEM</div>
-<div class="panel" id="lower">
-<div id="leftcol">
-<div id="btncol">
-<button class="pbtn" id="eject">EJECT ▲</button>
-<button class="pbtn" id="power">POWER<span class="dot"></span></button>
-<button class="pbtn" id="source">SOURCE<br>EXT<span class="dot"></span></button>
+<div id="bar">
+<button id="mic">SOURCE EXT（マイクで拾う）</button>
+<button id="skin">SKIN: 青 → 緑</button>
+<label>音楽ファイル <input type="file" id="file" accept="audio/*"></label>
+<button id="flip">向き反転</button>
 </div>
-<div id="volcol"><div class="lab">VOLUME</div><div id="loud">LOUD</div><div id="knob"></div><div id="vol">VOL 24</div></div>
-</div>
-<div id="lcdcol">
-<div id="lcd">
-<div id="lcdtop"><span id="track">TRACK --</span><span id="time">00:00</span><span class="badges"><span class="badge">STEREO</span><span class="badge amber">LOUD</span></span></div>
-<div id="title">B-BLUE</div>
-<div id="lcdsub"><span id="src">EXT INPUT - PLAY</span><span id="db">--.- dB</span><span>45W × 4</span></div>
-</div>
-<div id="seekrow"><button class="seek" id="playbtn">▶ / ❚❚</button><button class="seek" id="prevbtn">◀◀ SEEK</button><button class="seek" id="nextbtn">SEEK ▶▶</button></div>
-</div>
-<div id="presetcol">
-<div id="presetlab"><span>CD AUDIO</span><b>PRESET</b><span>45W × 4</span></div>
-<div id="presets">
-<button class="preset on" data-m="0">1<small>SKIN</small></button><button class="preset" data-m="1">2<small>DISPLAY</small></button><button class="preset" data-m="2">3<small>LIST</small></button>
-<button class="preset" data-m="3">4<small>FOLDER</small></button><button class="preset" data-m="4">5<small>SHUFFLE</small></button><button class="preset" data-m="5">6<small>REPEAT</small></button>
-</div>
-<div id="foot"><span id="miclab">EXT INPUT: マイクで拾う</span><label>音楽ファイル <input type="file" id="file" accept="audio/*"></label></div>
-</div>
-</div>
-<div id="note">SpotifyはCarPlayで再生し、SOURCE EXTを押して車のスピーカーの音をマイクで拾います。録音・送信しません。設定は停車中に。　<button id="flip" style="background:none;border:1px solid #31434f;color:#7fa8a0;border-radius:5px">向き反転</button></div>
-</div></div>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-const modes=['BAR','DOT','MIRROR','WATERFALL','3D','LINE'];let modeI=0;
-const levelNames=['LOW','NORMAL','HIGH','MAX'],levelVals=[.6,1,1.6,2.4];let levelI=2,peakHold=true,powerOn=true,vol=24;
-let analyser=null,audioCtx=null,levels=new Array(32).fill(0),peaks=new Array(32).fill(0),history=[],startAt=Date.now();
-const titles=['B-BLUE','NEON DRIVE','MIDNIGHT HWY','CASSETTE DAYS','FM 80.0','DSP SYSTEM'];
-document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{modeI=+b.dataset.m;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('title').textContent=titles[modeI]});
-document.getElementById('eqdisp').onclick=()=>{modeI=(modeI+1)%6;document.querySelectorAll('.preset').forEach((x,i)=>x.classList.toggle('on',i===modeI))};
-document.getElementById('level').onclick=()=>levelI=(levelI+1)%4;
-document.getElementById('peakbtn').onclick=e=>{peakHold=!peakHold;if(!peakHold)peaks.fill(0)};
-document.getElementById('eqbtn').onclick=()=>document.getElementById('title').textContent='EQ FLAT';
-document.getElementById('dspbtn').onclick=()=>document.getElementById('title').textContent='DSP CONCERT';
-document.getElementById('loudbtn').onclick=()=>document.getElementById('loud').style.opacity=document.getElementById('loud').style.opacity==='0.25'?'1':'0.25';
-document.getElementById('power').onclick=()=>{powerOn=!powerOn;document.body.classList.toggle('off',!powerOn)};
-document.getElementById('eject').onclick=()=>{document.getElementById('title').textContent='EJECT';setTimeout(()=>document.getElementById('title').textContent=titles[modeI],1200)};
-document.getElementById('prevbtn').onclick=()=>{modeI=(modeI+5)%6;document.querySelectorAll('.preset')[modeI].click()};
-document.getElementById('nextbtn').onclick=()=>{modeI=(modeI+1)%6;document.querySelectorAll('.preset')[modeI].click()};
-document.getElementById('playbtn').onclick=()=>{startAt=Date.now()};
-const knob=document.getElementById('knob');
-knob.onclick=e=>{const r=knob.getBoundingClientRect();vol=Math.max(0,Math.min(40,vol+(e.clientX>r.left+r.width/2?2:-2)));document.getElementById('vol').textContent='VOL '+vol;knob.style.transform=`rotate(${-135+vol/40*270}deg)`};
+const skins={
+ blue:{img:'panel-blue.webp',spec:[15.5,17,69.5,27],time:[61,59.5,'#1a3a8c','3.2vw'],bar:'#1e9bff',peak:'#ffe600',bg:'#01060f',
+  power:[20.5,57,9,29],source:[20.5,57,9,29],skin:[76,57,22,29],vol:[3,57,16,32]},
+ green:{img:'panel-green.webp',spec:[10,13,80,16.5],time:[53,42,'#39ff2e','3vw'],bar:'#2ee62e',peak:'#c8ff7a',bg:'#010a02',
+  power:[2,79,7,12],source:[2,79,7,12],skin:[73,40,24,46],vol:[3,42,21,36]}
+};
+let skinName='blue',analyser=null,audioCtx=null,levels=new Array(28).fill(0),peaks=new Array(28).fill(0),startAt=Date.now(),powerOn=true,vol=24;
+const stage=document.getElementById('stage'),panel=document.getElementById('panel'),cv=document.getElementById('spec'),ctx=cv.getContext('2d'),timeEl=document.getElementById('lcdtime');
+function place(el,r){el.style.left=r[0]+'%';el.style.top=r[1]+'%';el.style.width=r[2]+'%';el.style.height=r[3]+'%'}
+function applySkin(){const s=skins[skinName];panel.src=s.img;place(cv,s.spec);
+ timeEl.style.left=s.time[0]+'%';timeEl.style.top=s.time[1]+'%';timeEl.style.color=s.time[2];timeEl.style.fontSize=s.time[3];
+ place(document.getElementById('z-power'),s.power);place(document.getElementById('z-source'),s.source);
+ place(document.getElementById('z-skin'),s.skin);place(document.getElementById('z-vol'),s.vol);
+ document.getElementById('skin').textContent=skinName==='blue'?'SKIN: 青 → 緑':'SKIN: 緑 → 青';resize()}
+function toggleSkin(){skinName=skinName==='blue'?'green':'blue';applySkin()}
+document.getElementById('skin').onclick=toggleSkin;
+document.getElementById('z-skin').onclick=toggleSkin;
+document.getElementById('z-power').onclick=()=>{powerOn=!powerOn;cv.style.opacity=powerOn?1:.05;timeEl.style.opacity=powerOn?1:.05};
+document.getElementById('z-vol').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();vol=Math.max(0,Math.min(40,vol+(e.clientX>r.left+r.width/2?2:-2)))};
 document.getElementById('flip').onclick=()=>{const w=document.getElementById('wrap');w.style.transform=w.style.transform?'':'rotate(-90deg) translateX(-100vh)'};
 async function ensureCtx(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();if(!analyser){analyser=audioCtx.createAnalyser();analyser.fftSize=2048}}
-async function mic(){await ensureCtx();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});audioCtx.createMediaStreamSource(s).connect(analyser);document.getElementById('src').textContent='EXT INPUT - PLAY';document.getElementById('track').textContent='TRACK --';startAt=Date.now()}
-document.getElementById('source').onclick=mic;
-document.getElementById('file').onchange=async e=>{await ensureCtx();const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));const src=audioCtx.createMediaElementSource(a);src.connect(analyser);analyser.connect(audioCtx.destination);a.play();document.getElementById('src').textContent='CD - PLAY';document.getElementById('track').textContent='TRACK 01';document.getElementById('title').textContent=f.name.replace(/\.[^.]+$/,'').toUpperCase();startAt=Date.now()};
+async function mic(){await ensureCtx();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});audioCtx.createMediaStreamSource(s).connect(analyser);startAt=Date.now()}
+document.getElementById('mic').onclick=mic;
+document.getElementById('z-source').onclick=mic;
+document.getElementById('file').onchange=async e=>{await ensureCtx();const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));const src=audioCtx.createMediaElementSource(a);src.connect(analyser);analyser.connect(audioCtx.destination);a.play();startAt=Date.now()};
 function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio}
-addEventListener('resize',resize);resize();
-setInterval(()=>{const d=new Date();document.getElementById('clock').textContent='TIME '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
-function draw(t){requestAnimationFrame(draw);const W=cv.width,H=cv.height;ctx.fillStyle='#02080a';ctx.fillRect(0,0,W,H);
-const sec=Math.floor((Date.now()-startAt)/1000);document.getElementById('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
-ctx.strokeStyle='rgba(55,224,200,.14)';ctx.lineWidth=1;
-for(let g=1;g<5;g++){ctx.beginPath();ctx.moveTo(0,H*g/5);ctx.lineTo(W,H*g/5);ctx.stroke()}
+addEventListener('resize',resize);
+function draw(t){requestAnimationFrame(draw);const s=skins[skinName],W=cv.width,H=cv.height;
+ctx.fillStyle=s.bg;ctx.fillRect(0,0,W,H);
+const sec=Math.floor((Date.now()-startAt)/1000);timeEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 let data=null;if(analyser&&powerOn){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
-let sum=0;const sens=levelVals[levelI]*(0.4+vol/40);
-for(let i=0;i<32;i++){let v;if(data){const idx=Math.floor(Math.pow(i/32,2)*data.length*.7)+2;v=data[idx]/255}else v=powerOn?.3+.5*Math.abs(Math.sin(t/520+i*.55))*Math.random():0;
-v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.55;peaks[i]=peakHold?Math.max(levels[i],peaks[i]-.004):levels[i];sum+=levels[i]}
-document.getElementById('db').textContent=(-40+40*(sum/32)).toFixed(1)+' dB';
-const bw=W/32,mode=modes[modeI],top=14*devicePixelRatio,bot=H-22*devicePixelRatio;
-if(mode==='WATERFALL'){history.unshift([...levels]);history=history.slice(0,36);history.forEach((row,r)=>row.forEach((v,i)=>{ctx.fillStyle=`hsl(${150-v*110},100%,${18+v*38}%)`;ctx.fillRect(i*bw,r*(bot-top)/36,bw-2,(bot-top)/36-2)}))}
-else levels.forEach((v,i)=>{const x=i*bw+2,w=bw-4,h=v*(bot-top);
-const col=s=>s<.62?'#2ee66b':s<.85?'#b8e62e':'#ffc83c';
-if(mode==='DOT'){for(let s=0;s<v*16;s++){ctx.fillStyle=col(s/16);ctx.beginPath();ctx.arc(x+w/2,bot-s*(bot-top)/16,w/3,0,7);ctx.fill()}}
-else if(mode==='MIRROR'){ctx.fillStyle='#2ee66b';const mid=(top+bot)/2;ctx.fillRect(x,mid-h/2,w,h)}
-else if(mode==='LINE'){ctx.strokeStyle='#2ee66b';ctx.lineWidth=3;ctx.shadowColor='#2ee66b';ctx.shadowBlur=10;ctx.beginPath();levels.forEach((vv,j)=>j?ctx.lineTo(j*bw+bw/2,bot-vv*(bot-top)):ctx.moveTo(bw/2,bot-vv*(bot-top)));ctx.stroke();ctx.shadowBlur=0}
-else if(mode==='3D'){ctx.fillStyle='#0d7a4a';ctx.fillRect(x+7,bot-h-7,w,h);ctx.fillStyle='#2ee66b';ctx.fillRect(x,bot-h,w,h)}
-else{const segs=Math.floor(v*16);for(let s=0;s<segs;s++){ctx.fillStyle=col(s/16);const sh=(bot-top)/16;ctx.fillRect(x,bot-(s+1)*sh,w,sh-4)}if(peakHold){ctx.fillStyle='#ffc83c';ctx.fillRect(x,bot-peaks[i]*(bot-top)-3,w,3)}}});
-ctx.fillStyle='#7fa8a0';ctx.font=`${11*devicePixelRatio}px sans-serif`;
-['60','125','250','500','1K','2K','4K','8K','16K','SPECTRUM'].forEach((s,i)=>ctx.fillText(s,10+i*(W-70)/9,H-6*devicePixelRatio));
-ctx.fillText('0',4,top);ctx.fillText('-20',4,(top+bot)/2);ctx.fillText('-40',4,bot)}
-requestAnimationFrame(draw);
+const bw=W/28,sens=1.5*(0.4+vol/40);
+for(let i=0;i<28;i++){let v;if(data){const idx=Math.floor(Math.pow(i/28,2)*data.length*.7)+2;v=data[idx]/255}else v=powerOn?.3+.5*Math.abs(Math.sin(t/520+i*.55))*Math.random();
+v=Math.min(1,v*sens);levels[i]+=(v-levels[i])*.55;peaks[i]=Math.max(levels[i],peaks[i]-.004);
+const x=i*bw+2,w=bw-5,segs=Math.floor(levels[i]*14),sh=H/14;
+for(let k=0;k<segs;k++){ctx.fillStyle=s.bar;ctx.shadowColor=s.bar;ctx.shadowBlur=8;ctx.fillRect(x,H-(k+1)*sh,w,sh-4)}
+ctx.shadowBlur=0;ctx.fillStyle=s.peak;ctx.fillRect(x,H-peaks[i]*H-3,w,3)}}
+applySkin();requestAnimationFrame(draw);
 </script></body></html>
