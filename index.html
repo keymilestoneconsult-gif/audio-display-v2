@@ -55,7 +55,10 @@ document.getElementById('z-source').onclick=mic;
 document.getElementById('file').onchange=async e=>{await ensureCtx();const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));const src=audioCtx.createMediaElementSource(a);src.connect(analyser);analyser.connect(audioCtx.destination);a.play();startAt=Date.now()};
 function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio}
 addEventListener('resize',resize);
-function draw(t){requestAnimationFrame(draw);const s=skins[skinName],W=cv.width,H=cv.height;
+function draw(t){requestAnimationFrame(draw);const s=skins[skinName];
+const cw=Math.round(cv.clientWidth*devicePixelRatio),ch=Math.round(cv.clientHeight*devicePixelRatio);
+if(cw>0&&ch>0&&(cv.width!==cw||cv.height!==ch)){cv.width=cw;cv.height=ch}
+const W=cv.width,H=cv.height;if(!W||!H)return;
 ctx.fillStyle=s.bg;ctx.fillRect(0,0,W,H);
 const sec=Math.floor((Date.now()-startAt)/1000);timeEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 let data=null;if(analyser&&powerOn){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
